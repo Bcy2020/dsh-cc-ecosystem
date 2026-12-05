@@ -1,4 +1,4 @@
-// Behavioural coverage for the 20 hook events that are not wired yet.
+// Behavioural coverage for the 20 hook events in the remaining-events fixture.
 //
 // The fixture set under packages/cc-hooks/testdata/hooks/remaining20/ is a real
 // mountable `.claude/hooks` configuration: every event points at record.mjs,
@@ -181,13 +181,13 @@ test('remaining20 fixture parses all 20 events with their matcher subjects', () 
   }
 })
 
-test('guard: the W1/W2/W3 events are wired; the other 8 stay parsed-but-inert', () => {
+test('guard: W1/W2/W3/W4 events are wired; the other 7 stay parsed-but-inert', () => {
   // Keep this list in lockstep with the weekly batches: an event moves here
   // when its wiring lands, out of the inert half of the assertion.
   const WIRED = [
     'CwdChanged', 'StopFailure', 'InstructionsLoaded', 'PermissionRequest', 'PermissionDenied',
     'PostToolBatch', 'TaskCreated', 'TaskCompleted', 'UserPromptExpansion', 'Notification',
-    'FileChanged', 'ConfigChange',
+    'FileChanged', 'ConfigChange', 'Setup',
   ]
   for (const event of Object.keys(REMAINING_20)) {
     if (WIRED.includes(event)) {

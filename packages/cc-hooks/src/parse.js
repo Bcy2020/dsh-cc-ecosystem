@@ -46,8 +46,8 @@ export const BRIDGE_EVENTS = [
  * synthesized at the next agent/pre-step, TaskCreated/TaskCompleted from the
  * todo_write whole-list diff, UserPromptExpansion from command/run,
  * Notification from approval/asked + subagent/end, ConfigChange/FileChanged
- * from the plugin's own chokidar watchers. Everything else stays
- * parsed-but-inert.
+ * from the plugin's own chokidar watchers, and Setup from the explicit
+ * `/cc-setup` command. Everything else stays parsed-but-inert.
  */
 export const WIRED_EVENTS = [
   ...BRIDGE_EVENTS,
@@ -56,7 +56,7 @@ export const WIRED_EVENTS = [
   'InstructionsLoaded',
   'PostToolBatch', 'TaskCreated', 'TaskCompleted', 'UserPromptExpansion',
   'Notification',
-  'FileChanged', 'ConfigChange',
+  'FileChanged', 'ConfigChange', 'Setup',
 ]
 
 /** The five handler types of the official schema. */
