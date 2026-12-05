@@ -79,7 +79,7 @@ dsh plugin --profile <name> add dsh-cc-ecosystem@0.7.2
 | `0.1.5-rc.2` 或 `0.2.0-rc.2` | **`v0.6.0`（当前）** —— 一条版本线同时兼容两代 |
 | `0.1.0-rc.7` ~ `0.1.1-rc.2` | `v0.1.x`（已停止维护） |
 
-- **Hooks 事件未全覆盖**：Claude Code 的 31 个事件中，23 个有对应扩展点会真正触发；其余会被解析但不运行。
+- **Hooks 事件未全覆盖**：Claude Code 的 31 个事件中，24 个已接入；其中 `Setup` 需在支持命令的宿主中手动运行 `/cc-setup` 或 `/cc-setup maintenance`，不会由 Claude Code 的 CLI 参数触发。其余 7 个会被解析但不运行，包括 `DirectoryAdded`。
 - **配置/文件监视**：`FileChanged` 与 `ConfigChange` 由插件自带的文件监视器驱动。`ConfigChange` 被 hook 拦住时，权限、技能/命令、子代理与 hook 配置都保持旧快照。
 - **子代理的部分字段不生效**：`isolation: worktree` 的子代理不会出现在目录里；`hooks`、`mcpServers`、`permissionMode` 会被忽略并给出提示。
 - **LSP 桥接（mcpls）尚未实现**。

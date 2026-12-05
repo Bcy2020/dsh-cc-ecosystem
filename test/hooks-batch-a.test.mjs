@@ -322,14 +322,14 @@ test('batch-A wiring: PreCompact/PostCompact fire from the session event stream 
   }
 })
 
-test('batch-A: WIRED_EVENTS covers the 23 wired events', () => {
+test('W4: WIRED_EVENTS covers the 24 wired events', () => {
   assert.deepEqual(WIRED_EVENTS, [
     'SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop',
     'SubagentStart', 'SubagentStop', 'PostToolUseFailure', 'SessionEnd',
     'PreCompact', 'PostCompact', 'PermissionRequest', 'PermissionDenied',
     'CwdChanged', 'StopFailure', 'InstructionsLoaded',
     'PostToolBatch', 'TaskCreated', 'TaskCompleted', 'UserPromptExpansion',
-    'Notification', 'FileChanged', 'ConfigChange',
+    'Notification', 'FileChanged', 'ConfigChange', 'Setup',
   ])
 })
 

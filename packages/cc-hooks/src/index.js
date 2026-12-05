@@ -19,12 +19,13 @@
 // and a missing runtime capability (no tools/llm service, no subagent tool,
 // no model route) degrades to a warning + neutral outcome, never a crash.
 //
-// 23/31 events run (7 bridge-wired + PostToolUseFailure, SessionEnd,
+// 24/31 events run (7 bridge-wired + PostToolUseFailure, SessionEnd,
 // PreCompact, PostCompact + the W1 direct mappings PermissionRequest,
 // PermissionDenied, CwdChanged, StopFailure, InstructionsLoaded + the W2
 // compositions PostToolBatch, TaskCreated, TaskCompleted, UserPromptExpansion,
-// Notification + the W3 watcher events FileChanged, ConfigChange); the other 8
-// have no DSH extension point yet, so their hooks sit parsed-but-inert.
+// Notification + the W3 watcher events FileChanged, ConfigChange + the W4
+// manual Setup command); the other 7 have no DSH extension point yet, so
+// their hooks sit parsed-but-inert.
 
 import { homedir } from 'node:os'
 import { basename } from 'node:path'
@@ -38,6 +39,7 @@ import {
   DEFAULT_STDERR_SUMMARY_MAX_CHARS,
   matchesMatcher,
   mergeHookOutputs,
+  summarizeStderr,
 } from '@deepseek-ai/dsh-hook-protocol'
 import { applyCallOperator, needsCallOperator, probeShellDialect, runShellHook } from './shell-compat.js'
 import { parseHooksConfig, substituteCommand } from './parse.js'
@@ -245,7 +247,12 @@ export function apply(ctx, config = {}) {
       entry = await configFor(cwd)
     } catch (error) {
       ctx.logger.warn(`cc-hooks: config load failed for ${cwd}: ${String(error)}`)
-      return mergeHookOutputs([])
+      return {
+        ...mergeHookOutputs([]),
+        outputs: [],
+        matchedHookCount: 0,
+        configError: String(error),
+      }
     }
     const groups = entry.config[point] ?? []
     // CLAUDE_PROJECT_DIR: an explicit config value wins; otherwise default it to
@@ -253,6 +260,7 @@ export function apply(ctx, config = {}) {
     const projectDir = config.projectDir ?? workdir
     const hookEnv = projectDir !== undefined ? { CLAUDE_PROJECT_DIR: projectDir } : undefined
     const outputs = []
+    let matchedHookCount = 0
     for (const group of groups) {
       // Tool events pass both the DSH tool name and its CC bucket name (Bash,
       // Read, Edit…) as matcher subjects, so a CC-authored matcher like "Bash"
@@ -268,6 +276,7 @@ export function apply(ctx, config = {}) {
           if (!IF_EVENTS.has(point)) continue
           if (opts.call === undefined || !matchesIf(hook.if, opts.call, { cwd, homeDir })) continue
         }
+        matchedHookCount += 1
         const handlerId = nextHandlerId(point)
         if (session && opts.turn !== undefined) {
           appendHookInvoked(session, {
@@ -304,7 +313,7 @@ export function apply(ctx, config = {}) {
     // `outputs` keeps each hook's decoded result so a point whose CC encoding
     // the shared protocol does not decode (PermissionRequest's `decision`
     // object, PermissionDenied's `retry`) can read the raw stdout itself.
-    return { ...mergeHookOutputs(outputs), outputs }
+    return { ...mergeHookOutputs(outputs), outputs, matchedHookCount }
   }
 
   /**
@@ -420,10 +429,132 @@ export function apply(ctx, config = {}) {
   }
 
   /** Build additional model context from hook output, or return undefined when empty. */
-  function contextFrom(merged) {
+  function contextFrom(merged, { setup = false } = {}) {
     if (merged.additionalContext.length === 0) return undefined
-    const content = merged.additionalContext.map((text) => ({ type: 'text', text }))
+    const content = merged.additionalContext.map((text) => ({
+      type: 'text',
+      text: setup
+        ? `<system-reminder source="Claude Code Setup Hook">\n${text}\n</system-reminder>`
+        : text,
+    }))
     return createUserMessage({ content, source: PLUGIN_SOURCE })
+  }
+
+  /** Run Setup for one explicitly selected, active session. Setup cannot block. */
+  async function runSetup(trigger, agent, signal) {
+    if (signal?.aborted === true) {
+      return { matchedHookCount: 0, failedHookCount: 0, contextInjected: false, cancelled: true }
+    }
+    const payload = { ...base(ctx, agent, 'Setup'), trigger }
+    const merged = await runPoint('Setup', trigger, payload, { agent, signal })
+    const ignored = []
+    if (merged.decision !== undefined && merged.decision !== 'none' && merged.decision !== 'pass') ignored.push('decision')
+    if (merged.stop === true) ignored.push('stop')
+    if (merged.reason !== undefined) ignored.push('reason')
+    if (merged.stopReason !== undefined) ignored.push('stopReason')
+    if (ignored.length > 0) {
+      ctx.logger.warn(`cc-hooks: Setup hook output ${ignored.join(', ')} is ignored; Setup cannot block and only additionalContext is supported`)
+    }
+    let discardedOutput = false
+    for (const output of merged.outputs) {
+      const stdout = typeof output?.stdout === 'string' ? output.stdout.trim() : ''
+      if (stdout === '') continue
+      try {
+        const value = JSON.parse(stdout)
+        if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+          discardedOutput = true
+          continue
+        }
+        if (Object.keys(value).some((key) => key !== 'hookSpecificOutput')) discardedOutput = true
+        const specific = value.hookSpecificOutput
+        if (specific !== undefined && (
+          specific === null
+          || typeof specific !== 'object'
+          || Array.isArray(specific)
+          || Object.keys(specific).some((key) => key !== 'hookEventName' && key !== 'additionalContext')
+        )) discardedOutput = true
+      } catch {
+        // Plain text stdout is not an additionalContext channel for Setup.
+        discardedOutput = true
+      }
+    }
+    if (discardedOutput) {
+      ctx.logger.warn('cc-hooks: Setup hook emitted output outside hookSpecificOutput.additionalContext; it is ignored')
+    }
+
+    // parseHookOutput preserves `exitCode: undefined` when the host could not
+    // launch a hook (for example, the shell executor rejected the request).
+    // Count that as a failed, non-blocking Setup hook too; otherwise the
+    // command reports a clean run even though the hook process never started.
+    const failedOutputs = merged.outputs.filter((output) =>
+      output?.exitCode !== 0
+      || (typeof output?.error === 'string' && output.error !== ''),
+    )
+    const failedHookCount = failedOutputs.length
+    const errorSummary = summarizeStderr(
+      failedOutputs
+        .map((output, index) => {
+          const stderr = typeof output?.stderr === 'string' ? output.stderr.trim() : ''
+          return stderr === '' ? '' : `[${index + 1}] ${stderr}`
+        })
+        .filter(Boolean)
+        .join('\n'),
+      stderrSummaryMaxChars,
+    )
+    if (failedHookCount > 0) {
+      ctx.logger.warn(`cc-hooks: ${failedHookCount} Setup hook(s) failed; Setup errors are non-blocking`)
+    }
+
+    // The official command service invokes the handler for the selected agent;
+    // never fall back to process.cwd() here, which may belong to another project.
+    const context = contextFrom(merged, { setup: true })
+    if (signal?.aborted !== true && context !== undefined) agent.inject(context)
+    return {
+      matchedHookCount: merged.matchedHookCount,
+      failedHookCount,
+      errorSummary,
+      contextInjected: signal?.aborted !== true && context !== undefined,
+      cancelled: signal?.aborted === true,
+      configError: merged.configError,
+    }
+  }
+
+  // DSH has no CLI --init/--maintenance flow. Expose Setup as an explicit
+  // action against the user-selected agent instead of guessing a workspace.
+  if (typeof ctx.inject === 'function') {
+    ctx.inject(['commands'], (scope) => {
+      scope.effect(() => scope.commands.register({
+        name: 'cc-setup',
+        description: 'Run Claude Code Setup hooks in the active session',
+        input: { hint: '[maintenance]' },
+        handler: async ({ agent, rawInput, signal } = {}) => {
+          const argument = typeof rawInput === 'string' ? rawInput.trim() : ''
+          const trigger = argument === '' ? 'init' : argument
+          if (trigger !== 'init' && trigger !== 'maintenance') {
+            return { kind: 'error', text: 'Usage: /cc-setup [maintenance]' }
+          }
+          const cwd = agent?.session?.header?.cwd
+          if (typeof cwd !== 'string' || cwd.trim() === '' || typeof agent.inject !== 'function') {
+            return { kind: 'error', text: '/cc-setup requires an active session with a workspace' }
+          }
+          const { matchedHookCount, failedHookCount, errorSummary, contextInjected, cancelled, configError } = await runSetup(trigger, agent, signal)
+          if (cancelled) return { kind: 'error', text: 'Setup command was cancelled.' }
+          if (configError !== undefined) {
+            return { kind: 'error', text: `Setup hooks could not be loaded: ${configError}` }
+          }
+          if (matchedHookCount === 0) {
+            return { kind: 'success', text: `No Setup hooks matched ${trigger} in this session.` }
+          }
+          const status = failedHookCount > 0
+            ? `Setup hooks ran for this session (${trigger}) with ${failedHookCount} non-blocking error(s)${errorSummary === undefined ? '' : `: ${errorSummary}`}`
+            : `Setup hooks ran for this session (${trigger})`
+          return {
+            kind: 'success',
+            text: `${status}${contextInjected ? '; additional context was added to the session' : ''}.`,
+          }
+        },
+      }), 'cc-hooks: /cc-setup command')
+    })
   }
 
   /** Prepend one context without flattening source fields or other downstream metadata. */

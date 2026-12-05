@@ -18,7 +18,7 @@ process-level, read once at load; its own source carries the
 |---|---|
 | 包名 | `dsh-cc-hooks` |
 | 依赖 | `@deepseek-ai/dsh-hook-protocol`(官方共享协议层,peer)、`dsh-cc-loader`(file: 共享解析层) |
-| 事件 | 23/31:官方 7 映射集 + 批次 A 扩展 + W1 直映射 + W2 合成 + W3 监视 —— SessionStart / UserPromptSubmit / PreToolUse / PostToolUse / PostToolUseFailure / Stop / SubagentStart / SubagentStop / SessionEnd / PreCompact / PostCompact / PermissionRequest / PermissionDenied / CwdChanged / StopFailure / InstructionsLoaded / PostToolBatch / TaskCreated / TaskCompleted / UserPromptExpansion / Notification / FileChanged / ConfigChange |
+| 事件 | 24/31:官方 7 映射集 + 批次 A 扩展 + W1 直映射 + W2 合成 + W3 监视 + W4 手动 Setup —— SessionStart / UserPromptSubmit / PreToolUse / PostToolUse / PostToolUseFailure / Stop / SubagentStart / SubagentStop / SessionEnd / PreCompact / PostCompact / PermissionRequest / PermissionDenied / CwdChanged / StopFailure / InstructionsLoaded / PostToolBatch / TaskCreated / TaskCompleted / UserPromptExpansion / Notification / FileChanged / ConfigChange / Setup |
 | 动作类型 | 全部 5 类执行:`command` / `http` / `mcp_tool` / `prompt` / `agent`(批次 B);事件×类型落在官方支持矩阵之外 → 解析即跳过 + 警告,能力缺失(tools/llm 服务、subagent 工具、模型路由)→ 警告 + 非阻断,永不崩溃 |
 | 宿主 DSH | 0.1.0-rc.x(协议 peer 钉 `0.1.0-rc.6`,npm 无 rc.5 发布) |
 
@@ -128,8 +128,20 @@ dsh plugin --profile <name> add dsh-cc-loader@0.7.2 dsh-cc-hooks@0.7.2
 }
 ```
 
-31 个事件中,已接线的 11 个(`WIRED_EVENTS`)全类型执行;其余 20 个事件名在
-JSON 里是普通 key,解析通过但暂不执行(parsed-but-inert)。
+31 个事件中,24 个已接线;每个事件支持的处理器类型仍受下文官方矩阵约束。
+其余 7 个事件名可以解析,但不会执行(parsed-but-inert)。
+
+### W4:手动运行 Setup
+
+在支持命令的 DSH 会话中运行 `/cc-setup` 执行 `init`，或运行
+`/cc-setup maintenance` 执行 `maintenance`。插件读取当前会话工作区的
+Setup 配置，并把匹配 hook 返回的 `additionalContext` 注入该会话。
+Setup 不阻断会话；命令会提示未匹配的配置和执行错误。
+DSH 不提供 Claude Code 的 `--init` / `--maintenance` 入口，因而不会自动触发。
+
+`DirectoryAdded` 暂不触发：创建一个独立工作区并不等于给当前会话增加目录。
+其余未接入事件为 `MessageDisplay`、`WorktreeCreate`、`WorktreeRemove`、
+`TeammateIdle`、`Elicitation` 和 `ElicitationResult`。
 
 ### 批次 B:http / mcp_tool / prompt / agent 执行语义(官方)
 
