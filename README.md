@@ -16,7 +16,7 @@
 
 <!-- versions:begin -->
 ```sh
-dsh plugin --profile <name> add dsh-cc-ecosystem@0.7.2
+dsh plugin --profile <name> add dsh-cc-ecosystem@0.8.0
 ```
 <!-- versions:end -->
 

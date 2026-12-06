@@ -75,7 +75,7 @@ process.exit(0)
 
 <!-- versions:begin -->
 ```sh
-dsh plugin --profile <name> add dsh-cc-loader@0.7.2 dsh-cc-hooks@0.7.2
+dsh plugin --profile <name> add dsh-cc-loader@0.8.0 dsh-cc-hooks@0.8.0
 ```
 <!-- versions:end -->
 

@@ -9,10 +9,13 @@
 > DSH 仍停留在 `0.1.0-rc.7` ~ `0.1.1-rc.2` 的用户**请勿升级到 `v0.3.x`**,继续使用 `v0.1.x`
 > (cc-permissions `v0.2.x`);`v0.3.1` 起不再需要为新旧宿主维护两条版本线。
 
-## 未发布
+## v0.8.0 — 接入 Setup（24/31）
+
+**协同发版**：`dsh-cc-loader` / `cc-skills` / `cc-agents` / `cc-hooks` / `cc-mcp` / `dsh-cc-ecosystem` **0.8.0**，`cc-permissions` **0.9.0**，`dsh-cc-memory` **0.4.0**。
 
 - 参考 Claude Code 的 Setup 行为，新增 `/cc-setup` 和 `/cc-setup maintenance`，在当前会话运行匹配的 Setup hooks 并传递 `additionalContext`。DSH 没有对应的 Claude Code CLI 入口，故需手动触发；支持命令服务的宿主才会显示该命令。
 - `DirectoryAdded` 暂未接入：登记独立工作区不能为当前会话添加目录。其余六个事件仍需宿主提供与 Claude Code 语义相符的扩展点。
+- Setup hook 启动失败时会报告非阻断错误及简短错误信息；附加上下文带有来源标签。桌面端已验证两种触发方式及上下文注入，标签本身尚未在桌面端复验。
 
 ## v0.7.2 — 接入 `FileChanged` / `ConfigChange`(23/31)
 
