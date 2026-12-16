@@ -78,9 +78,11 @@ dsh plugin --profile <name> add dsh-cc-ecosystem@0.9.0
 
 | 你的 DSH 版本 | 用哪个 |
 |---|---|
-| `0.3.0-rc.2` | 使用本次适配版本 |
+| `0.3.0-rc.2` | 使用 `dsh-cc-ecosystem@0.9.0`（或单独安装 `dsh-cc-hooks@0.9.0`） |
 | `0.1.5-rc.2` 或 `0.2.0-rc.2` | 保留已发布的旧版本；不要升级到本次变更 |
 | `0.1.0-rc.7` ~ `0.1.1-rc.2` | `v0.1.x`（已停止维护） |
+
+**已知版本冲突（[#54](https://github.com/Bcy2020/dsh-cc-ecosystem/issues/54)）：**在 DSH `0.3.0-rc.2` 上安装 `dsh-cc-hooks@0.8.0` 时，旧版的 `@deepseek-ai/dsh-llm` peer 范围不包含宿主所用版本，npm 严格解析会报 `ERESOLVE`。`v0.9.0` 已对齐 `0.3.0-rc.2`；仍在使用 DSH 0.1.x 或 0.2.x 的用户请保留原来可用的插件版本，不要升级到 `v0.9.0`。
 
 - **Hooks 事件未全覆盖**：Claude Code 的 31 个事件中，24 个已接入；其中 `Setup` 需在支持命令的宿主中手动运行 `/cc-setup` 或 `/cc-setup maintenance`，不会由 Claude Code 的 CLI 参数触发。其余 7 个会被解析但不运行，包括 `DirectoryAdded`。
 - **配置/文件监视**：`FileChanged` 与 `ConfigChange` 由插件自带的文件监视器驱动。`ConfigChange` 被 hook 拦住时，权限、技能/命令、子代理与 hook 配置都保持旧快照。
