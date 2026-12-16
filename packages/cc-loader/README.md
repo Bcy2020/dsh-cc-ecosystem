@@ -1,12 +1,8 @@
 # dsh-cc-loader
 
 > [!IMPORTANT]
-> **Only upgrade to this version when upgrading DSH to `0.1.5-rc.2` or later.**
-> `v0.2.0` adds the session event-log compatibility boundary
-> (`sessionEvents` / `sessionEventAt` / `sessionLastEvent`) required by the
-> 0.1.5 host. Earlier DSH releases do not have the readers it targets. If your
-> DSH is still `0.1.0-rc.7`–`0.1.1-rc.2`, **do not upgrade** — stay on `v0.1.x`.
-> The two lines are mutually exclusive.
+> **Breaking change: this version targets DSH `0.3.0-rc.2` only.**
+> DSH 0.1.x and 0.2.x are no longer supported. Previously published packages do not contain this change.
 
 Shared parse layer for the dsh-cc ecosystem: parses Claude Code `.claude/` assets (project + global `~/.claude`) **and Claude Code plugins** (`plugin.json` / `marketplace.json` / plugin root) into a standalone in-memory IR.
 

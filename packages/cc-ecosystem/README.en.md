@@ -6,9 +6,11 @@ One install brings the whole [dsh-cc](https://github.com/Bcy2020/dsh-cc-ecosyste
 
 Version numbers are **pinned on purpose**: pnpm 11 refuses versions published less than 24 hours ago, so a bare package name silently installs the older version and still reports success — see [why the version number is required](../../README.en.md#up-and-running-in-30-seconds). In the Web GUI, paste the `name@version` line below straight into the input box.
 
+> **Breaking change:** version `0.8.0` does not include DSH 0.3 support; use the version below.
+
 <!-- versions:begin -->
 ```sh
-dsh plugin --profile <name> add dsh-cc-ecosystem@0.8.0
+dsh plugin --profile <name> add dsh-cc-ecosystem@0.9.0
 ```
 <!-- versions:end -->
 
@@ -34,9 +36,9 @@ If you only want a few of them, install those packages directly — every adapte
 
 ## Compatibility
 
-Same as the rest of the family: **dual-host support for DSH `0.1.5-rc.2` and `0.2.0-rc.2`**.
+**Unreleased breaking change:** targets DSH `0.3.0-rc.2` only; published 0.8.0 does not include this change.
 
-This package declares no `dsh-*` peers of its own: each adapter's compatibility is read off the lines this patch inserts, and the host validates it through `bundleComponentManifests`. A second gate here would only produce a second, possibly conflicting verdict.
+The umbrella and its adapters declare the exact DSH version requirement.
 
 ## License
 

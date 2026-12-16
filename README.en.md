@@ -12,11 +12,13 @@ English · [中文](README.md)
 
 > **`.claude` is the single source of truth.** The plugins only read it. The one exception is auto-memory's writable mode (read-only by default); once you turn it on, DSH can add or modify memory files.
 
+> **Breaking change:** this checkout targets DSH `0.3.0-rc.2` only. Version `0.8.0` does not include this fix; use the version below.
+
 ## Up and running in 30 seconds
 
 <!-- versions:begin -->
 ```sh
-dsh plugin --profile <name> add dsh-cc-ecosystem@0.8.0
+dsh plugin --profile <name> add dsh-cc-ecosystem@0.9.0
 ```
 <!-- versions:end -->
 
@@ -76,7 +78,8 @@ In the `/cc-memory` panel:
 
 | Your DSH version | Use this |
 |---|---|
-| `0.1.5-rc.2` or `0.2.0-rc.2` | **`v0.6.0` (current)** — one release line covers both host generations |
+| `0.3.0-rc.2` | Use the version containing this adaptation |
+| `0.1.5-rc.2` or `0.2.0-rc.2` | Stay on a previously published version |
 | `0.1.0-rc.7` ~ `0.1.1-rc.2` | `v0.1.x` (no longer maintained) |
 
 - **Not every hook event is covered**: 24 of Claude Code's 31 events are wired. `Setup` requires a host with command support and must be run manually with `/cc-setup` or `/cc-setup maintenance`; Claude Code's CLI flags do not trigger it. The remaining seven, including `DirectoryAdded`, are parsed but never run.

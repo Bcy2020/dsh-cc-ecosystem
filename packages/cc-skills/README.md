@@ -1,11 +1,8 @@
 # dsh-cc-skills
 
 > [!IMPORTANT]
-> **Only upgrade to this version when upgrading DSH to `0.1.5-rc.2` or later.**
-> It binds to the 0.1.5 host contracts (`snapshotEvents()` / `eventAt()`,
-> `ToolCallId`, `^0.1.5-rc.2` peer ranges) and **does not work on older DSH**.
-> If your DSH is still `0.1.0-rc.7`–`0.1.1-rc.2`, **do not upgrade** — stay on
-> `v0.1.x` (cc-permissions `v0.2.x`). The two lines are mutually exclusive.
+> **Breaking change: this version targets DSH `0.3.0-rc.2` only.**
+> DSH 0.1.x and 0.2.x are no longer supported. Previously published packages do not contain this change.
 
 Load Claude Code's `.claude/` skills, commands and rules into DSH.
 
@@ -38,7 +35,7 @@ The version is pinned deliberately: pnpm 11 withholds releases younger than 24 h
 
 <!-- versions:begin -->
 ```sh
-dsh plugin --profile <name> add dsh-cc-skills@0.8.0
+dsh plugin --profile <name> add dsh-cc-skills@0.9.0
 ```
 <!-- versions:end -->
 

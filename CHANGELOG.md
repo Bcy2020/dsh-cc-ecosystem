@@ -2,12 +2,19 @@
 
 本仓库遵循 [Conventional Commits](https://www.conventionalcommits.org/);版本号按各包独立递增。
 
+> The following note describes the previously published releases; the v0.9.0 change below supersedes it.
+
 > [!IMPORTANT]
 > **`v0.3.1` 起同时兼容 DSH `0.1.5-rc.2` 与 `0.2.0-rc.2` —— 双宿主,一条版本线。**
 > `v0.3.0` 只绑定 0.1.5 的宿主契约,在 0.2.0 上会被安装闸直接拒绝
 > (`Plugin … is incompatible with dsh 0.2.0-rc.2`)。
 > DSH 仍停留在 `0.1.0-rc.7` ~ `0.1.1-rc.2` 的用户**请勿升级到 `v0.3.x`**,继续使用 `v0.1.x`
 > (cc-permissions `v0.2.x`);`v0.3.1` 起不再需要为新旧宿主维护两条版本线。
+
+## v0.9.0 — DSH 0.3.0-rc.2（破坏性变更）
+
+- 仅面向 DSH `0.3.0-rc.2`，不再支持 0.1.x / 0.2.x；hooks 使用同版本官方协议。已发布的 0.8.0 不包含此变更。
+- 版本：hooks / skills / agents / MCP / 全家桶 `0.9.0`，permissions `0.10.0`，memory `0.5.0`；全家桶依赖这些新版本，避免解析回旧适配器。loader `0.9.0`。
 
 ## v0.8.0 — 接入 Setup（24/31）
 
