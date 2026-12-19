@@ -12,13 +12,13 @@
 
 > **`.claude` 是唯一事实来源。** 插件只读它。唯一例外是 auto-memory 的可写模式（默认只读），打开后 DSH 才能新增或修改记忆文件。
 
-> **破坏性变更：**当前代码仅面向 DSH `0.3.0-rc.2`，不再支持 0.1.x / 0.2.x。0.8.0 不包含本次修复，请使用下方对应版本。
+> **兼容范围：**`v0.9.1` 起支持 DSH `0.3.0-rc.2` ~ `0.3.x`（`>=0.3.0-rc.2 <0.4.0-0`），不再把版本锁在单个 RC 上；DSH 0.1.x / 0.2.x 仍请使用旧版本。
 
 ## 30 秒上手
 
 <!-- versions:begin -->
 ```sh
-dsh plugin --profile <name> add dsh-cc-ecosystem@0.9.0
+dsh plugin --profile <name> add dsh-cc-ecosystem@0.9.1
 ```
 <!-- versions:end -->
 
@@ -78,11 +78,11 @@ dsh plugin --profile <name> add dsh-cc-ecosystem@0.9.0
 
 | 你的 DSH 版本 | 用哪个 |
 |---|---|
-| `0.3.0-rc.2` | 使用 `dsh-cc-ecosystem@0.9.0`（或单独安装 `dsh-cc-hooks@0.9.0`） |
-| `0.1.5-rc.2` 或 `0.2.0-rc.2` | 保留已发布的旧版本；不要升级到本次变更 |
+| `0.3.0-rc.2` ~ `0.3.x`（含 rc.3 / rc.4） | `dsh-cc-ecosystem@0.9.1` |
+| `0.1.5-rc.2` 或 `0.2.0-rc.2` | 保留已发布的旧版本；不要升级到 0.9.x |
 | `0.1.0-rc.7` ~ `0.1.1-rc.2` | `v0.1.x`（已停止维护） |
 
-**已知版本冲突（[#54](https://github.com/Bcy2020/dsh-cc-ecosystem/issues/54)）：**在 DSH `0.3.0-rc.2` 上安装 `dsh-cc-hooks@0.8.0` 时，旧版的 `@deepseek-ai/dsh-llm` peer 范围不包含宿主所用版本，npm 严格解析会报 `ERESOLVE`。`v0.9.0` 已对齐 `0.3.0-rc.2`；仍在使用 DSH 0.1.x 或 0.2.x 的用户请保留原来可用的插件版本，不要升级到 `v0.9.0`。
+**版本说明（[#54](https://github.com/Bcy2020/dsh-cc-ecosystem/issues/54)）：**`0.8.0` 在 DSH `0.3.0-rc.2` 上会因旧 peer 范围报 `ERESOLVE`，`0.9.0` 修复了这一点，但把 `engines.dsh` 锁在 `0.3.0-rc.2`，DSH 升到 `0.3.0-rc.3` / `rc.4` 后会被安装闸拦下。`0.9.1` 去掉了精确锁定：DSH 版本要求改为 `>=0.3.0-rc.2 <0.4.0-0`，hook 协议依赖与 DSH peer 也改用 0.3 系列范围。已在 DSH `0.3.0-rc.4` 上验证可直接安装并加载。
 
 - **Hooks 事件未全覆盖**：Claude Code 的 31 个事件中，24 个已接入；其中 `Setup` 需在支持命令的宿主中手动运行 `/cc-setup` 或 `/cc-setup maintenance`，不会由 Claude Code 的 CLI 参数触发。其余 7 个会被解析但不运行，包括 `DirectoryAdded`。
 - **配置/文件监视**：`FileChanged` 与 `ConfigChange` 由插件自带的文件监视器驱动。`ConfigChange` 被 hook 拦住时，权限、技能/命令、子代理与 hook 配置都保持旧快照。

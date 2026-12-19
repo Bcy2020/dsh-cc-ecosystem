@@ -1,8 +1,8 @@
 # dsh-cc-agents
 
 > [!IMPORTANT]
-> **Breaking change: this version targets DSH `0.3.0-rc.2` only.**
-> DSH 0.1.x and 0.2.x are no longer supported. Previously published packages do not contain this change.
+> **DSH requirement: `0.3.0-rc.2` through `0.3.x` (`>=0.3.0-rc.2 <0.4.0-0`).**
+> DSH 0.1.x and 0.2.x are no longer supported. The exact RC2 pin is gone since `0.9.1`.
 
 Load Claude Code **"first kind" agents** (`.claude/agents/*.md`) into DSH as
 delegatable subagents with identity anchoring.
@@ -63,7 +63,7 @@ The version is pinned deliberately: pnpm 11 withholds releases younger than 24 h
 
 <!-- versions:begin -->
 ```sh
-dsh plugin --profile <name> add dsh-cc-agents@0.9.0
+dsh plugin --profile <name> add dsh-cc-agents@0.9.1
 ```
 <!-- versions:end -->
 

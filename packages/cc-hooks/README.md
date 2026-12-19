@@ -1,8 +1,8 @@
 # dsh-cc-hooks
 
 > [!IMPORTANT]
-> **Breaking change: this version targets DSH `0.3.0-rc.2` only.**
-> DSH 0.1.x and 0.2.x are no longer supported. Previously published packages do not contain this change.
+> **DSH requirement: `0.3.0-rc.2` through `0.3.x` (`>=0.3.0-rc.2 <0.4.0-0`).**
+> DSH 0.1.x and 0.2.x are no longer supported. The exact RC2 pin is gone since `0.9.1`.
 
 Run **unmodified Claude Code hooks** (all five handler types) in DeepSeek
 Harness, with **per-session / per-plugin discovery** — the gap the official
@@ -13,10 +13,10 @@ process-level, read once at load; its own source carries the
 | 项 | 值 |
 |---|---|
 | 包名 | `dsh-cc-hooks` |
-| 依赖 | `@deepseek-ai/dsh-hook-protocol@0.3.0-rc.2`(官方共享协议层)、`dsh-cc-loader`(file: 共享解析层) |
+| 依赖 | `@deepseek-ai/dsh-hook-protocol@^0.3.0-rc.2`(官方共享协议层)、`dsh-cc-loader`(file: 共享解析层) |
 | 事件 | 24/31:官方 7 映射集 + 批次 A 扩展 + W1 直映射 + W2 合成 + W3 监视 + W4 手动 Setup —— SessionStart / UserPromptSubmit / PreToolUse / PostToolUse / PostToolUseFailure / Stop / SubagentStart / SubagentStop / SessionEnd / PreCompact / PostCompact / PermissionRequest / PermissionDenied / CwdChanged / StopFailure / InstructionsLoaded / PostToolBatch / TaskCreated / TaskCompleted / UserPromptExpansion / Notification / FileChanged / ConfigChange / Setup |
 | 动作类型 | 全部 5 类执行:`command` / `http` / `mcp_tool` / `prompt` / `agent`(批次 B);事件×类型落在官方支持矩阵之外 → 解析即跳过 + 警告,能力缺失(tools/llm 服务、subagent 工具、模型路由)→ 警告 + 非阻断,永不崩溃 |
-| 宿主 DSH | `0.3.0-rc.2`（仅此版本） |
+| 宿主 DSH | `>=0.3.0-rc.2 <0.4.0-0`（0.3 系列；已实测 rc.2 与 rc.4） |
 
 ## 它做什么
 
@@ -71,7 +71,7 @@ process.exit(0)
 
 <!-- versions:begin -->
 ```sh
-dsh plugin --profile <name> add dsh-cc-loader@0.9.0 dsh-cc-hooks@0.9.0
+dsh plugin --profile <name> add dsh-cc-loader@0.9.1 dsh-cc-hooks@0.9.1
 ```
 <!-- versions:end -->
 

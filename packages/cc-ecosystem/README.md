@@ -8,11 +8,11 @@ One install brings the whole [dsh-cc](https://github.com/Bcy2020/dsh-cc-ecosyste
 
 版本号是**故意钉死**的:pnpm 11 会拦下发布不满 24 小时的版本,只写包名会静默装到旧版并报成功 —— 见[为什么要带版本号](../../README.md#30-秒上手)。Web GUI 里把下面这行 `包名@版本号` 原样填进输入框即可。
 
-> **Breaking change:** version `0.8.0` does not include DSH 0.3 support; use the version below.
+> **兼容范围：**`v0.9.1` 起支持 DSH `0.3.0-rc.2` ~ `0.3.x`（`>=0.3.0-rc.2 <0.4.0-0`），不再锁定单个 RC。
 
 <!-- versions:begin -->
 ```sh
-dsh plugin --profile <name> add dsh-cc-ecosystem@0.9.0
+dsh plugin --profile <name> add dsh-cc-ecosystem@0.9.1
 ```
 <!-- versions:end -->
 
@@ -42,9 +42,9 @@ DSH 的 `dsh plugin` 把 `dsh.profile.bundles` 与 **profile 自己的直接依�
 
 ## 兼容性
 
-**破坏性变更：仅面向 DSH `0.3.0-rc.2`**；不再支持 0.1.x / 0.2.x。当前已发布的 0.8.0 不包含此变更。
+**支持 DSH `0.3.0-rc.2` ~ `0.3.x`**（`>=0.3.0-rc.2 <0.4.0-0`）；不再支持 0.1.x / 0.2.x。
 
-本包及各适配器均声明精确的 DSH 版本要求。
+本包及各适配器声明同一段 DSH 0.3 系列范围，不再锁定单个 RC 版本；hooks 依赖的官方协议也是 `^0.3.0-rc.2`。
 
 ## License
 

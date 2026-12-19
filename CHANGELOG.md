@@ -2,7 +2,7 @@
 
 本仓库遵循 [Conventional Commits](https://www.conventionalcommits.org/);版本号按各包独立递增。
 
-> The following note describes the previously published releases; the v0.9.0 change below supersedes it.
+> The following note describes the previously published releases; the v0.9.1 change below supersedes it.
 
 > [!IMPORTANT]
 > **`v0.3.1` 起同时兼容 DSH `0.1.5-rc.2` 与 `0.2.0-rc.2` —— 双宿主,一条版本线。**
@@ -10,6 +10,14 @@
 > (`Plugin … is incompatible with dsh 0.2.0-rc.2`)。
 > DSH 仍停留在 `0.1.0-rc.7` ~ `0.1.1-rc.2` 的用户**请勿升级到 `v0.3.x`**,继续使用 `v0.1.x`
 > (cc-permissions `v0.2.x`);`v0.3.1` 起不再需要为新旧宿主维护两条版本线。
+
+## v0.9.1 — 解除 DSH RC 版本锁
+
+**协同发版**：`dsh-cc-loader` / `cc-skills` / `cc-agents` / `cc-hooks` / `cc-mcp` / `dsh-cc-ecosystem` **0.9.1**，`cc-permissions` **0.10.1**，`dsh-cc-memory` **0.5.1**。
+
+- 修复 issue #54 的后续问题：`0.9.0` 把 `engines.dsh` 精确锁在 `0.3.0-rc.2`，DSH 升级到 `0.3.0-rc.3` / `0.3.0-rc.4` 后插件会被安装闸拒绝。现在改为 `>=0.3.0-rc.2 <0.4.0-0`，覆盖 0.3 系列的 RC 与正式版，仍拒绝 0.1.x / 0.2.x 和 0.4 及以上。
+- 同步解除其余精确版本声明：hooks 依赖的 `@deepseek-ai/dsh-hook-protocol` 改为 `^0.3.0-rc.2`，`@deepseek-ai/dsh-llm` / `@deepseek-ai/dsh-subprocess` 的 peer 范围改为同一段 0.3 范围，避免严格解析时再次因精确版本冲突。
+- 运行时行为与 `0.9.0` 相同，仅解除版本限制。已在 DSH `0.3.0-rc.4` 上验证：无需版本豁免即可安装，六个适配器全部加载。
 
 ## v0.9.0 — DSH 0.3.0-rc.2（破坏性变更）
 

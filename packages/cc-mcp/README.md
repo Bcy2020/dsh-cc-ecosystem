@@ -1,8 +1,8 @@
 # dsh-cc-mcp
 
 > [!IMPORTANT]
-> **Breaking change: this version targets DSH `0.3.0-rc.2` only.**
-> DSH 0.1.x and 0.2.x are no longer supported. Previously published packages do not contain this change.
+> **DSH requirement: `0.3.0-rc.2` through `0.3.x` (`>=0.3.0-rc.2 <0.4.0-0`).**
+> DSH 0.1.x and 0.2.x are no longer supported. The exact RC2 pin is gone since `0.9.1`.
 
 Load Claude Code MCP server configs into DeepSeek Harness as **runtime-registered
 tools** — no config-row writes, no restarts for config changes.

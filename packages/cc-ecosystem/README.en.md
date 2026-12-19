@@ -6,11 +6,11 @@ One install brings the whole [dsh-cc](https://github.com/Bcy2020/dsh-cc-ecosyste
 
 Version numbers are **pinned on purpose**: pnpm 11 refuses versions published less than 24 hours ago, so a bare package name silently installs the older version and still reports success — see [why the version number is required](../../README.en.md#up-and-running-in-30-seconds). In the Web GUI, paste the `name@version` line below straight into the input box.
 
-> **Breaking change:** version `0.8.0` does not include DSH 0.3 support; use the version below.
+> **Compatibility:** starting with `v0.9.1`, DSH `0.3.0-rc.2` through `0.3.x` is supported (`>=0.3.0-rc.2 <0.4.0-0`) instead of pinning a single RC.
 
 <!-- versions:begin -->
 ```sh
-dsh plugin --profile <name> add dsh-cc-ecosystem@0.9.0
+dsh plugin --profile <name> add dsh-cc-ecosystem@0.9.1
 ```
 <!-- versions:end -->
 
@@ -36,9 +36,9 @@ If you only want a few of them, install those packages directly — every adapte
 
 ## Compatibility
 
-**Unreleased breaking change:** targets DSH `0.3.0-rc.2` only; published 0.8.0 does not include this change.
+**Supports DSH `0.3.0-rc.2` through `0.3.x`** (`>=0.3.0-rc.2 <0.4.0-0`); DSH 0.1.x and 0.2.x are no longer supported.
 
-The umbrella and its adapters declare the exact DSH version requirement.
+The umbrella and its adapters declare the same DSH 0.3 range instead of pinning one RC; the hook protocol dependency of hooks is `^0.3.0-rc.2` as well.
 
 ## License
 
