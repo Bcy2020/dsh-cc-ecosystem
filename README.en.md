@@ -12,13 +12,13 @@ English · [中文](README.md)
 
 > **`.claude` is the single source of truth.** The plugins only read it. The one exception is auto-memory's writable mode (read-only by default); once you turn it on, DSH can add or modify memory files.
 
-> **Breaking change:** this checkout targets DSH `0.3.0-rc.2` only. Version `0.8.0` does not include this fix; use the version below.
+> **Compatibility:** starting with `v0.9.1`, DSH `0.3.0-rc.2` through `0.3.x` is supported (`>=0.3.0-rc.2 <0.4.0-0`) instead of pinning a single RC. DSH 0.1.x / 0.2.x users should stay on the older releases.
 
 ## Up and running in 30 seconds
 
 <!-- versions:begin -->
 ```sh
-dsh plugin --profile <name> add dsh-cc-ecosystem@0.9.0
+dsh plugin --profile <name> add dsh-cc-ecosystem@0.9.1
 ```
 <!-- versions:end -->
 
@@ -78,9 +78,11 @@ In the `/cc-memory` panel:
 
 | Your DSH version | Use this |
 |---|---|
-| `0.3.0-rc.2` | Use the version containing this adaptation |
-| `0.1.5-rc.2` or `0.2.0-rc.2` | Stay on a previously published version |
+| `0.3.0-rc.2` ~ `0.3.x` (including rc.3 / rc.4) | `dsh-cc-ecosystem@0.9.1` |
+| `0.1.5-rc.2` or `0.2.0-rc.2` | Stay on a previously published version; do not upgrade to 0.9.x |
 | `0.1.0-rc.7` ~ `0.1.1-rc.2` | `v0.1.x` (no longer maintained) |
+
+**Version note ([#54](https://github.com/Bcy2020/dsh-cc-ecosystem/issues/54)):** `0.8.0` failed with `ERESOLVE` on DSH `0.3.0-rc.2` because of its old peer ranges. `0.9.0` fixed that but pinned `engines.dsh` to `0.3.0-rc.2`, so DSH `0.3.0-rc.3` / `rc.4` blocked installation. `0.9.1` removes the exact pin: the DSH requirement is now `>=0.3.0-rc.2 <0.4.0-0`, and the hook protocol dependency and DSH peers use the same 0.3 range. Installation and loading were verified directly on DSH `0.3.0-rc.4`.
 
 - **Not every hook event is covered**: 24 of Claude Code's 31 events are wired. `Setup` requires a host with command support and must be run manually with `/cc-setup` or `/cc-setup maintenance`; Claude Code's CLI flags do not trigger it. The remaining seven, including `DirectoryAdded`, are parsed but never run.
 - **Config/file watching**: `FileChanged` and `ConfigChange` are driven by the plugin's own file watcher. When a `ConfigChange` hook blocks a change, permissions, skills/commands, subagents and hook config all keep their previous snapshot.

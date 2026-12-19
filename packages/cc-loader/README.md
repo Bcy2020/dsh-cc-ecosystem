@@ -1,8 +1,8 @@
 # dsh-cc-loader
 
 > [!IMPORTANT]
-> **Breaking change: this version targets DSH `0.3.0-rc.2` only.**
-> DSH 0.1.x and 0.2.x are no longer supported. Previously published packages do not contain this change.
+> **DSH requirement: `0.3.0-rc.2` through `0.3.x` (`>=0.3.0-rc.2 <0.4.0-0`).**
+> DSH 0.1.x and 0.2.x are no longer supported. The exact RC2 pin is gone since `0.9.1`.
 
 Shared parse layer for the dsh-cc ecosystem: parses Claude Code `.claude/` assets (project + global `~/.claude`) **and Claude Code plugins** (`plugin.json` / `marketplace.json` / plugin root) into a standalone in-memory IR.
 
